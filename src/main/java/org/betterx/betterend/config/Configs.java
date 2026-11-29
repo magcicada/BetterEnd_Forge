@@ -6,6 +6,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.betterx.bclib.BCLib;
 import org.betterx.bclib.api.v3.levelgen.features.BCLFeature;
 import org.betterx.bclib.api.v3.levelgen.features.FeatureConfigAPI;
+import org.betterx.bclib.config.EntryConfig;
+import org.betterx.bclib.config.IdConfig;
 import org.betterx.bclib.config.IgnoredConfigEntries;
 import org.betterx.bclib.config.PathConfig;
 import org.betterx.betterend.BetterEnd;
@@ -13,6 +15,7 @@ import org.betterx.betterend.BetterEnd;
 public class Configs {
    public static final PathConfig ENTITY_CONFIG = new PathConfig("betterend", "entities");
    public static final PathConfig BLOCK_CONFIG = new PathConfig("betterend", "blocks");
+   public static final IdConfig BIOME_CONFIG = new EntryConfig("betterend", "biomes");
    public static final PathConfig GENERATOR_CONFIG = new PathConfig("betterend", "generator", false);
    public static final PathConfig STRUCTURE_CONFIG = new PathConfig("betterend", "structures");
    public static final PathConfig FEATURE_CONFIG = new PathConfig("betterend", "features");
@@ -22,6 +25,7 @@ public class Configs {
    public static void saveConfigs() {
       ENTITY_CONFIG.saveChanges();
       BLOCK_CONFIG.saveChanges();
+      BIOME_CONFIG.saveChanges();
       GENERATOR_CONFIG.saveChanges();
       STRUCTURE_CONFIG.saveChanges();
       FEATURE_CONFIG.saveChanges();
@@ -66,7 +70,6 @@ public class Configs {
    static {
       IgnoredConfigEntries.removeRootSwitches("betterend", "blocks");
       IgnoredConfigEntries.warnIfDisabled("betterend", "items");
-      IgnoredConfigEntries.warnIfDisabled("betterend", "biomes", "biomes and their caves");
       IgnoredConfigEntries.warnIfDisabled("betterend", "recipes", "recipes in this file");
    }
 }

@@ -15,6 +15,7 @@ import org.betterx.bclib.api.v2.levelgen.biomes.BCLBiomeRegistry;
 import org.betterx.bclib.api.v2.levelgen.biomes.BiomeAPI;
 import org.betterx.bclib.api.v2.levelgen.biomes.BiomeAPI.BiomeType;
 import org.betterx.betterend.BetterEnd;
+import org.betterx.betterend.config.Configs;
 import org.betterx.betterend.world.biome.EndBiome;
 import org.betterx.betterend.world.biome.cave.EmptyAuroraCaveBiome;
 import org.betterx.betterend.world.biome.cave.EmptyEndCaveBiome;
@@ -71,7 +72,42 @@ public class EndBiomes {
       BCLBiomeRegistry.registerBiomeCodec(BetterEnd.makeID("jade_cave_biome"), JadeCaveBiome.KEY_CODEC);
       BCLBiomeRegistry.registerBiomeCodec(BetterEnd.makeID("lush_aurora_cave_biome"), LushAuroraCaveBiome.KEY_CODEC);
       BCLBiomeRegistry.registerBiomeCodec(BetterEnd.makeID("lush_smaragdant_cave_biome"), LushSmaragdantCaveBiome.KEY_CODEC);
+      registerBiomeToggles();
       LifeCycleAPI.onLevelLoad(EndBiomes::onWorldLoad);
+   }
+
+   private static void registerBiomeToggles() {
+      registerBiomeToggle(AMBER_LAND);
+      registerBiomeToggle(BLOSSOMING_SPIRES);
+      registerBiomeToggle(CHORUS_FOREST);
+      registerBiomeToggle(CRYSTAL_MOUNTAINS);
+      registerBiomeToggle(DRAGON_GRAVEYARDS);
+      registerBiomeToggle(DRY_SHRUBLAND);
+      registerBiomeToggle(DUST_WASTELANDS);
+      registerBiomeToggle(FOGGY_MUSHROOMLAND);
+      registerBiomeToggle(FLOWER_ISLETS);
+      registerBiomeToggle(GLOWING_GRASSLANDS);
+      registerBiomeToggle(ICE_STARFIELD);
+      registerBiomeToggle(LANTERN_WOODS);
+      registerBiomeToggle(MEGALAKE);
+      registerBiomeToggle(MEGALAKE_GROVE);
+      registerBiomeToggle(NEON_OASIS);
+      registerBiomeToggle(PAINTED_MOUNTAINS);
+      registerBiomeToggle(SHADOW_FOREST);
+      registerBiomeToggle(SULPHUR_SPRINGS);
+      registerBiomeToggle(UMBRA_VALLEY);
+      registerBiomeToggle(UMBRELLA_JUNGLE);
+      registerBiomeToggle(WATERFALL_PONDS);
+      registerBiomeToggle(EMPTY_AURORA_CAVE);
+      registerBiomeToggle(EMPTY_END_CAVE);
+      registerBiomeToggle(EMPTY_SMARAGDANT_CAVE);
+      registerBiomeToggle(JADE_CAVE);
+      registerBiomeToggle(LUSH_AURORA_CAVE);
+      registerBiomeToggle(LUSH_SMARAGDANT_CAVE);
+   }
+
+   private static void registerBiomeToggle(ResourceKey<Biome> biomeKey) {
+      Configs.BIOME_CONFIG.getBoolean(biomeKey.location(), "enabled", true);
    }
 
    private static synchronized void onWorldLoad(ServerLevel level, long seed, Registry<Biome> registry) {
@@ -103,9 +139,11 @@ public class EndBiomes {
    }
 
    public static void addSubBiomeIntegration(EndBiome biome, ResourceLocation parent) {
-      BCLBiome parentBiome = BiomeAPI.getBiome(parent);
-      if (!BCLBiomeRegistry.isEmptyBiome(parentBiome) && biome.getParentBiome().getID().equals(biome.getID())) {
-         parentBiome.addSubBiome(biome);
+      if (biome.isPickable()) {
+         BCLBiome parentBiome = BiomeAPI.getBiome(parent);
+         if (!BCLBiomeRegistry.isEmptyBiome(parentBiome) && biome.getParentBiome().getID().equals(biome.getID())) {
+            parentBiome.addSubBiome(biome);
+         }
       }
    }
 

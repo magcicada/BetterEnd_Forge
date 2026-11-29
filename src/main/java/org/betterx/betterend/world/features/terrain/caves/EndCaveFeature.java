@@ -32,6 +32,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import org.betterx.bclib.api.v2.generator.BiomePicker;
 import org.betterx.bclib.api.v2.generator.BiomePicker.ActualBiome;
 import org.betterx.bclib.api.v2.levelgen.biomes.BCLBiome;
 import org.betterx.bclib.api.v2.levelgen.biomes.BCLBiomeRegistry;
@@ -289,6 +290,10 @@ public abstract class EndCaveFeature extends DefaultFeature {
    }
 
    protected boolean biomeMissingCaves(WorldGenLevel world, BlockPos pos) {
+      BiomePicker picker = EndBiomes.CAVE_BIOMES;
+      if (picker == null || picker.isEmpty()) {
+         return true;
+      }
       for (int x = -2; x < 3; x++) {
          for (int z = -2; z < 3; z++) {
             Holder<Biome> biome = getGeneratedBiome(world, pos.offset(x << 4, 0, z << 4));

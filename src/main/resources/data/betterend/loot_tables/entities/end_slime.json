@@ -9,7 +9,10 @@
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "nbt": "{Size:0}"
+            "type_specific": {
+              "type": "slime",
+              "size": 1
+            }
           }
         }
       ],
@@ -49,7 +52,10 @@
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "nbt": "{Size:1}"
+            "type_specific": {
+              "type": "slime",
+              "size": 2
+            }
           }
         }
       ],
@@ -93,7 +99,10 @@
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "nbt": "{Size:3}"
+            "type_specific": {
+              "type": "slime",
+              "size": 4
+            }
           }
         }
       ],

@@ -4,26 +4,14 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-// Local BetterX libraries are required for this workspace build.
-def BCLibPath = '../BCLib-1.20.1'
-def WunderLibPath = '../WunderLib-1.20.1'
-
-def BCLibFolder = new File(BCLibPath)
-def WunderLibFolder = new File(WunderLibPath)
-if (!BCLibFolder.isDirectory()) {
-    throw new GradleException("Required local BCLib checkout not found: ${BCLibFolder.canonicalPath}")
+// Use the local BetterX workspace when available, or released jars in CI.
+def bclibDir = file(providers.gradleProperty('bclibSourceDir').getOrElse('../BCLib-1.20.1'))
+def wunderLibDir = file(providers.gradleProperty('wunderLibSourceDir').getOrElse('../WunderLib-1.20.1'))
+if (!providers.gradleProperty('usePublishedBetterX').isPresent()
+        && bclibDir.isDirectory() && wunderLibDir.isDirectory()) {
+    include ':BCLib', ':WunderLib'
+    project(':BCLib').projectDir = bclibDir
+    project(':BCLib').buildFileName = 'bclib-composit.gradle'
+    project(':WunderLib').projectDir = wunderLibDir
+    project(':WunderLib').buildFileName = 'wunderlib-composit.gradle'
 }
-if (!WunderLibFolder.isDirectory()) {
-    throw new GradleException("Required local WunderLib checkout not found: ${WunderLibFolder.canonicalPath}")
-}
-
-println "Using required local BCLib from '${BCLibFolder}'"
-println "Using required local WunderLib from '${WunderLibFolder}'"
-
-include ':BCLib'
-project(":BCLib").projectDir = BCLibFolder
-project(':BCLib').buildFileName = './bclib-composit.gradle'
-
-include ':WunderLib'
-project(":WunderLib").projectDir = WunderLibFolder
-project(':WunderLib').buildFileName = './wunderlib-composit.gradle'

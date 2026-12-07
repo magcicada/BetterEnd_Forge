@@ -56,6 +56,12 @@ def local_bclib = findProject(':BCLib') != null
 def local_wunderlib = findProject(':WunderLib') != null
 
 repositories {
+    mavenCentral()
+    maven {
+        name = "CurseMaven"
+        url = "https://cursemaven.com"
+        content { includeGroup "curse.maven" }
+    }
     maven {
         url "https://api.modrinth.com/maven"
         content { includeGroup "maven.modrinth" }
@@ -196,15 +202,22 @@ dependencies {
 
     compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge:${project.jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-1.20.1-forge:${project.jei_version}")
-    runtimeOnly fg.deobf("maven.modrinth:jade:11.13.2+forge")
-    runtimeOnly fg.deobf("maven.modrinth:kiwi:11.9.2+forge")
+    if (providers.gradleProperty("devExtras").orElse("false").get().toBoolean()) {
+        runtimeOnly fg.deobf("maven.modrinth:jade:11.13.2+forge")
+        runtimeOnly fg.deobf("maven.modrinth:kiwi:11.9.2+forge")
 
-    runtimeOnly fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
-    runtimeOnly fg.deobf("maven.modrinth:caelus:3.2.0+1.20.1")
-    runtimeOnly fg.deobf("maven.modrinth:elytra-slot:k6lA080t")
+        runtimeOnly fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
+        runtimeOnly fg.deobf("maven.modrinth:caelus:3.2.0+1.20.1")
+        runtimeOnly fg.deobf("maven.modrinth:elytra-slot:k6lA080t")
+    }
 
-    implementation project(path: ":BCLib", configuration: 'dev')
-    implementation project(path: ":WunderLib", configuration: 'dev')
+    if (local_bclib && local_wunderlib) {
+        implementation project(path: ":BCLib", configuration: 'dev')
+        implementation project(path: ":WunderLib", configuration: 'dev')
+    } else {
+        implementation fg.deobf("curse.maven:bclib-forge-1435106:${project.bclib_curse_file_id}")
+        implementation fg.deobf("curse.maven:wunderlib-forge-1435097:${project.wunderlib_curse_file_id}")
+    }
 }
 
 processResources {
@@ -251,6 +264,7 @@ task sourcesJar(type: Jar, dependsOn: classes) {
 }
 
 java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
     withSourcesJar()
 }
 
@@ -524,6 +538,8 @@ tasks.register("copyModrinthJars", Copy) {
     into(modrinthModsDir)
 }
 
-tasks.named("build") {
-    finalizedBy("copyDistJars", "copyModrinthJars")
+if (local_bclib && local_wunderlib && System.getenv("GITHUB_ACTIONS") != "true") {
+    tasks.named("build") {
+        finalizedBy("copyDistJars", "copyModrinthJars")
+    }
 }

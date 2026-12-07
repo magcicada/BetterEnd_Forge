@@ -1,0 +1,55 @@
+name: Build BetterEnd Forge
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+
+      - name: Checkout BCLib 20.0.18
+        uses: actions/checkout@v6
+        with:
+          repository: Reijin2312/BCLib_Forge
+          ref: e20efc875cf59e530313f95755535ff0fa373f26
+          path: .betterx/BCLib
+          persist-credentials: false
+
+      - name: Checkout WunderLib
+        uses: actions/checkout@v6
+        with:
+          repository: Reijin2312/WunderLib_Forge
+          ref: 141ce6520f7f4e90603f8393af1cea457d6b92a3
+          path: .betterx/WunderLib
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Forge jar
+        run: bash ./gradlew build -PbclibSourceDir=.betterx/BCLib -PwunderLibSourceDir=.betterx/WunderLib --no-daemon --stacktrace
+
+      - name: Upload jars
+        uses: actions/upload-artifact@v6
+        with:
+          name: BetterEnd-Forge-1.20.1-${{ github.run_number }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14

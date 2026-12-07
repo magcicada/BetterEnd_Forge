@@ -44,7 +44,12 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build Forge jar
-        run: bash ./gradlew build -PbclibSourceDir=.betterx/BCLib -PwunderLibSourceDir=.betterx/WunderLib --no-daemon --stacktrace
+        run: |
+          bash ./gradlew "-Dorg.gradle.java.home=$JAVA_HOME" \
+            build \
+            -PbclibSourceDir=.betterx/BCLib \
+            -PwunderLibSourceDir=.betterx/WunderLib \
+            --no-daemon --stacktrace
 
       - name: Upload jars
         uses: actions/upload-artifact@v6
